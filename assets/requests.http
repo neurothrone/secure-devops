@@ -1,0 +1,6 @@
+@SecureDevOps.Api_HostAddress = http://localhost:5093
+
+GET {{SecureDevOps.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
