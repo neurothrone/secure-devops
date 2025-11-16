@@ -1,0 +1,47 @@
+parameters:
+  - name: vmImageName
+    displayName: 'VM Image'
+    type: string
+    default: 'ubuntu-latest'
+    values:
+      - ubuntu-latest
+      - windows-latest
+      - macOS-latest
+  - name: dotnetVersion
+    displayName: '.NET SDK Version'
+    type: string
+    default: '8.x'
+  - name: configuration
+    displayName: 'Build Configuration'
+    type: string
+    default: 'Release'
+    values:
+      - Release
+      - Debug
+
+pool:
+  vmImage: '${{ parameters.vmImageName }}'
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      packageType: 'sdk'
+      version: '${{ parameters.dotnetVersion }}'
+
+  - script: dotnet restore
+    displayName: 'Restore NuGet Packages'
+    workingDirectory: 'src'
+
+  - script: dotnet build --configuration ${{ parameters.configuration }} --no-restore
+    displayName: 'Build Project'
+    workingDirectory: 'src'
+
+  - script: dotnet test --configuration ${{ parameters.configuration }} --no-build --logger trx
+    displayName: 'Run Unit Tests'
+    workingDirectory: 'src'
+
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFormat: 'VSTest'
+      testResultsFiles: '**/TestResults/*.trx'
