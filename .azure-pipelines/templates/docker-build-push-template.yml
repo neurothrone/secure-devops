@@ -1,0 +1,25 @@
+parameters:
+  - name: vmImageName
+    displayName: 'VM Image'
+    type: string
+    default: 'ubuntu-latest'
+  - name: dockerImageName
+    displayName: 'Docker Image Name'
+    type: string
+  - name: semanticVersion
+    displayName: 'Semantic Version (e.g., 1.0.0)'
+    type: string
+
+pool:
+  vmImage: '${{ parameters.vmImageName }}'
+
+steps:
+  - script: |
+      docker build -t '${{ parameters.dockerImageName }}:${{ parameters.semanticVersion }}' .
+      docker tag '${{ parameters.dockerImageName }}:${{ parameters.semanticVersion }}' '${{ parameters.dockerImageName }}:latest'
+    displayName: 'Build and Tag Docker Image'
+
+  - script: |
+      docker push '${{ parameters.dockerImageName }}:${{ parameters.semanticVersion }}'
+      docker push '${{ parameters.dockerImageName }}:latest'
+    displayName: 'Push Docker Images'
