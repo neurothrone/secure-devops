@@ -19,29 +19,32 @@ parameters:
       - Release
       - Debug
 
-pool:
-  vmImage: '${{ parameters.vmImageName }}'
+jobs:
+  - job: BuildAndTest
+    displayName: 'Build and Test'
+    pool:
+      vmImage: '${{ parameters.vmImageName }}'
+    
+    steps:
+      - task: UseDotNet@2
+        inputs:
+          packageType: 'sdk'
+          version: '${{ parameters.dotnetVersion }}'
 
-steps:
-  - task: UseDotNet@2
-    inputs:
-      packageType: 'sdk'
-      version: '${{ parameters.dotnetVersion }}'
+      - script: dotnet restore
+        displayName: 'Restore NuGet Packages'
+        workingDirectory: 'src'
 
-  - script: dotnet restore
-    displayName: 'Restore NuGet Packages'
-    workingDirectory: 'src'
+      - script: dotnet build --configuration ${{ parameters.configuration }} --no-restore
+        displayName: 'Build Project'
+        workingDirectory: 'src'
 
-  - script: dotnet build --configuration ${{ parameters.configuration }} --no-restore
-    displayName: 'Build Project'
-    workingDirectory: 'src'
+      - script: dotnet test --configuration ${{ parameters.configuration }} --no-build --logger trx
+        displayName: 'Run Unit Tests'
+        workingDirectory: 'src'
 
-  - script: dotnet test --configuration ${{ parameters.configuration }} --no-build --logger trx
-    displayName: 'Run Unit Tests'
-    workingDirectory: 'src'
-
-  - task: PublishTestResults@2
-    condition: always()
-    inputs:
-      testResultsFormat: 'VSTest'
-      testResultsFiles: '**/TestResults/*.trx'
+      - task: PublishTestResults@2
+        condition: always()
+        inputs:
+          testResultsFormat: 'VSTest'
+          testResultsFiles: '**/TestResults/*.trx'
