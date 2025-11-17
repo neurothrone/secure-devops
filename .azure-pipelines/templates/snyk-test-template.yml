@@ -1,0 +1,57 @@
+trigger: none
+
+parameters:
+  - name: vmImageName
+    displayName: 'VM Image'
+    type: string
+    default: 'ubuntu-latest'
+    values:
+      - ubuntu-latest
+      - windows-latest
+      - macOS-latest
+  
+  - name: snykToken
+    displayName: 'Snyk Token'
+    type: string
+
+  - name: projectPath
+    displayName: 'Project Path'
+    type: string
+    default: 'src/'
+  
+  - name: projectName
+    displayName: 'Snyk Project Name'
+    type: string
+    default: 'secure-devops'
+
+pool: 
+  vmImage: ${{ parameters.vmImageName }}
+
+jobs:
+  - job: SnykTest
+    displayName: 'Snyk Security Test'
+    steps:
+     - checkout: self
+     
+     - task: NodeTool@0
+       inputs:
+         versionSpec: '20.x'
+
+     - script: |
+          npm install -g snyk
+       displayName: 'Install Snyk CLI'
+
+     - script: |
+          snyk auth ${{ parameters.snykToken }}
+       displayName: 'Authenticate Snyk CLI'
+
+     - script: |
+          snyk test ${{ parameters.projectPath }} \
+          --project-name=${{ parameters.projectName }} --severity-threshold=medium --report \
+          --json-file-output=vuln.json
+       displayName: 'Run Snyk Test'
+
+    
+
+
+

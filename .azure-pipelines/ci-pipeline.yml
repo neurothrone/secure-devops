@@ -6,9 +6,15 @@ trigger:
     include:
       - src/*
 
-extends:
-  template: templates/build-test-template.yml
-  parameters:
-    vmImageName: 'ubuntu-latest'
-    dotnetVersion: '8.x'
-    configuration: 'Release'
+stages:
+  - template: templates/build-test-template.yml
+    parameters:
+      vmImageName: 'ubuntu-latest'
+      dotnetVersion: '8.x'
+      configuration: 'Release'
+
+  - template: templates/snyk-test-template.yml
+    parameters:
+      vmImageName: 'ubuntu-latest'
+      snykToken: '$(SNYK_TOKEN)'
+      projectPath: 'src/'
