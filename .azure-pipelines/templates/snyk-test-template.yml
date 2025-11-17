@@ -31,7 +31,7 @@ jobs:
     displayName: 'Snyk Security Test'
 
     steps:
-     - checkout: 
+     - checkout: self
        path: s/${{ parameters.projectName }}
      
      - task: NodeTool@0
