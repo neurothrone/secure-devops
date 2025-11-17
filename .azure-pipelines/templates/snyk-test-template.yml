@@ -29,9 +29,10 @@ jobs:
     pool: 
       vmImage: ${{ parameters.vmImageName }}
     displayName: 'Snyk Security Test'
-    
+
     steps:
-     - checkout: self
+     - checkout: 
+       path: s/${{ parameters.projectName }}
      
      - task: NodeTool@0
        inputs:
@@ -46,10 +47,11 @@ jobs:
        displayName: 'Authenticate Snyk CLI'
 
      - script: |
-          snyk test ${{ parameters.projectPath }} \
+          snyk code test ${{ parameters.projectPath }} \
           --project-name=${{ parameters.projectName }} --severity-threshold=medium --report \
           --json-file-output=vuln.json
        displayName: 'Run Snyk Test'
+       workingDirectory: $(Build.SourcesDirectory)   
 
     
 
