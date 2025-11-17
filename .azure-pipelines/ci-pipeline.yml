@@ -7,14 +7,20 @@ trigger:
       - src/*
 
 stages:
-  - template: templates/build-test-template.yml
-    parameters:
-      vmImageName: 'ubuntu-latest'
-      dotnetVersion: '8.x'
-      configuration: 'Release'
+  - stage: BuildAndTest
+    displayName: 'Build and Test Stage'
+    jobs:
+    - template: templates/build-test-template.yml
+      parameters:
+        vmImageName: 'ubuntu-latest'
+        dotnetVersion: '8.x'
+        configuration: 'Release'
 
-  - template: templates/snyk-test-template.yml
-    parameters:
-      vmImageName: 'ubuntu-latest'
-      snykToken: '$(SNYK_TOKEN)'
-      projectPath: 'src/'
+  - stage: SnykTest
+    displayName: 'Snyk Test Stage'
+    jobs:
+    - template: templates/snyk-test-template.yml
+      parameters:
+        vmImageName: 'ubuntu-latest'
+        snykToken: '$(SNYK_TOKEN)'
+        projectPath: 'src/'
