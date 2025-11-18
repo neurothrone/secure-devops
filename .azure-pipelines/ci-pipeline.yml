@@ -4,7 +4,7 @@ trigger:
       - main
   paths:
     include:
-      - src/*
+      - src/**
 
 stages:
   - stage: BuildAndTest
