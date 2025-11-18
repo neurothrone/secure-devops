@@ -27,6 +27,7 @@ jobs:
     
     steps:
       - task: UseDotNet@2
+        displayName: 'Install .NET SDK ${{ parameters.dotnetVersion }}'
         inputs:
           packageType: 'sdk'
           version: '${{ parameters.dotnetVersion }}'
@@ -44,6 +45,7 @@ jobs:
         workingDirectory: 'src'
 
       - task: PublishTestResults@2
+        displayName: 'Publish Test Results'
         condition: always()
         inputs:
           testResultsFormat: 'VSTest'
