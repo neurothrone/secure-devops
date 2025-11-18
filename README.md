@@ -1,5 +1,13 @@
 # SecureDevOps
 
+## Run Tests
+
+Run the following command from the root of the repository.
+
+```shell
+dotnet test src
+```
+
 ## Building the Docker Image
 
 Run the following commands to build the images from the root of the repository.
