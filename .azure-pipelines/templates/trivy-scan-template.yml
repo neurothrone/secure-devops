@@ -9,7 +9,7 @@ parameters:
     type: string
     default: 'latest'
   
-  - name: severity-threshold
+  - name: severityThreshold
     displayName: 'Severity Threshold'
     type: string
     default: 'HIGH'
