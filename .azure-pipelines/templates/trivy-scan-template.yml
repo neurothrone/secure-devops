@@ -38,7 +38,7 @@ jobs:
           export TRIVY_PASSWORD=${{ parameters.registryPassword }}
           trivy image \
           --scanners vuln \
-          --severity ${{ parameters.severity-threshold }} \
+          --severity ${{ parameters.severityThreshold }} \
           --exit-code 1 \
           --no-progress \
           --format table \
