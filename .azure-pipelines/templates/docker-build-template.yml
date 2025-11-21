@@ -29,7 +29,8 @@ jobs:
       vmImage: '${{ parameters.vmImageName }}'
 
     steps:
-      - checkout: s/${{ parameters.repoName }}
+      - checkout: self
+        path: s/${{ parameters.repoName }}
       - task: Docker@2
         displayName: 'Build Docker Image'
         inputs:
