@@ -24,6 +24,6 @@ stages:
       parameters:
         Image: 'sdo/api'
         imageTag: '1.0.0'
-        severity-threshold: 'HIGH'
+        severityThreshold: 'HIGH'
         containerRegistry: 'myregistry.azurecr.io'
         registryPassword: '$(ACR_PASSWORD)'
