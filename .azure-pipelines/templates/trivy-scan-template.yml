@@ -30,7 +30,7 @@ jobs:
     pool:
       vmImage: 'ubuntu-latest'
     container:
-      image: 'aquasecurity/trivy:latest'
+      image: 'aquasec/trivy:latest'
 
     steps:
       - script: |
