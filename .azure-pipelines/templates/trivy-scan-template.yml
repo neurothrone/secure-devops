@@ -1,0 +1,48 @@
+parameters:
+  - name: Image
+    displayName: 'Docker Image to Scan'
+    type: string
+    default: ''
+  
+  - name: imageTag
+    displayName: 'Docker Image Tag'
+    type: string
+    default: 'latest'
+  
+  - name: severity-threshold
+    displayName: 'Severity Threshold'
+    type: string
+    default: 'HIGH'
+
+  - name: containerRegistry
+    displayName: 'Container Registry'
+    type: string
+    default: ''
+  
+  - name: registryPassword
+    displayName: 'Registry Password'
+    type: string
+    default: ''
+  
+jobs:
+  - job: TrivyScan
+    displayName: 'Trivy Vulnerability Scan'
+    pool:
+      vmImage: 'ubuntu-latest'
+    container:
+      image: 'aquasecurity/trivy:latest'
+
+    steps:
+      - script: |
+          export TRIVY_USERNAME=${{ parameters.containerRegistry }}
+          export TRIVY_PASSWORD=${{ parameters.registryPassword }}
+          trivy image \
+          --scanners vuln \
+          --severity ${{ parameters.severity-threshold }} \
+          --exit-code 1 \
+          --no-progress \
+          --format table \
+          ${{ parameters.Image }}:${{ parameters.imageTag }}
+        displayName: 'Run Trivy image Scan'
+       
+    
