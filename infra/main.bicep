@@ -72,6 +72,7 @@ module acrImportImage 'br/public:deployment-scripts/import-acr:3.0.1' = if (useP
     location: location
     acrName: containerRegistrySettings.containerRegistryName
     images: array('mcr.microsoft.com/azuredocs/containerapps-helloworld:latest')
+    managedIdentityName: 'mi-acr-import'
   }
   dependsOn: [
     containerRegistryModule
