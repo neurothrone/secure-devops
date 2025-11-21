@@ -1,4 +1,3 @@
-// !: --- Imports ---
 import { acrPullRoleId } from '../shared/roles.bicep'
 
 @export()
@@ -37,7 +36,7 @@ resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-11-01-pr
 }
 
 resource pullManagedIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'mi-${uniqueString(resourceGroup().id, 'backend-pull')}'
+  name: 'mi-${settings.backendContainerAppName}-pull'
   location: location
 }
 
