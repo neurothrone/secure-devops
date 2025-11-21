@@ -31,14 +31,13 @@ jobs:
     steps:
       - checkout: self
         path: s/${{ parameters.repoName }}
+
       - task: Docker@2
         displayName: 'Build Docker Image'
         inputs:
           command: 'build'
           dockerfile: '${{ parameters.dockerfilePath }}'
           repository: '${{ parameters.imageRepository }}'
+          buildContext: 'src'
           tags: |
             ${{ parameters.semanticVersion }}
-
-  
-       
