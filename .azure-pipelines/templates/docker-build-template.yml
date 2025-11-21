@@ -20,7 +20,7 @@ parameters:
   - name: imageRepository
     displayName: 'Image Repository'
     type: string
-    default: 'secure-devops-api'
+    default: 'sdo/api'
 
 jobs:
   - job: DockerBuild
