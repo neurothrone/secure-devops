@@ -1,0 +1,33 @@
+using 'main.bicep'
+
+param logAnalyticsSettings = {
+  logAnalyticsWorkspaceName: 'law-sdo-prod'
+}
+
+param containerRegistrySettings = {
+  containerRegistryName: 'acrsdoprod'
+}
+
+param containerAppEnvironmentSettings = {
+  containerAppEnvironmentName: 'cae-sdo-prod'
+  containerRegistryName: containerRegistrySettings.containerRegistryName
+  logAnalyticsWorkspaceName: logAnalyticsSettings.logAnalyticsWorkspaceName
+}
+
+param usePlaceHolderImage = true
+
+param backendSettings = {
+  backendContainerAppName: 'ac-sdo-backend'
+  backendImageName: 'crsdoprod.azurecr.io/azuredocs/containerapps-helloworld:latest'
+  backendRevisionSuffix: ''
+  containerAppEnvironmentName: containerAppEnvironmentSettings.containerAppEnvironmentName
+  containerRegistryName: containerRegistrySettings.containerRegistryName
+}
+
+param tags = {
+  environment: 'prod'
+  owner: 'Team SDO'
+  project: 'project-sdo'
+  costCenter: 'IT'
+  deployedBy: 'Bicep'
+}
