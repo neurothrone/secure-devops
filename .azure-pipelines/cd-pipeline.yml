@@ -4,26 +4,25 @@ trigger: none
       #- main
 
 stages:
-  - stage: Build
+  - stage: BuildAndScan
     displayName: 'Build Stage'
+    pool:
+      vmImageName: 'ubuntu-latest'
     jobs:
-    - template: templates/docker-build-template.yml
-      parameters:
-        dockerImageName: 'sdo/api'
-        semanticVersion: '1.0.0'
-        repoName: 'secure-devops'
-        dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
-        imageRepository: 'secure-devops-api'
-        vmImageName: 'ubuntu-latest'
-    
-  - stage: SecurityScan
-    displayName: 'Security Scan Stage'
-    dependsOn: Build
-    jobs:
-    - template: templates/trivy-scan-template.yml
-      parameters:
-        Image: 'sdo/api'
-        imageTag: '1.0.0'
-        severityThreshold: 'HIGH'
-        containerRegistry: 'myregistry.azurecr.io'
-        registryPassword: '$(ACR_PASSWORD)'
+      - job: BuildAndScanJob
+        steps:
+          - template: templates/docker-build-template.yml
+            parameters:
+              dockerImageName: 'sdo/api'
+              semanticVersion: '1.0.0'
+              dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
+              
+          - template: templates/trivy-scan-template.yml
+            parameters:
+              Image: 'sdo/api'
+              imageTag: '1.0.0'
+              severityThreshold: 'HIGH'
+              containerRegistry: 'myregistry.azurecr.io'
+              registryPassword: '$(ACR_PASSWORD)'
+  
+

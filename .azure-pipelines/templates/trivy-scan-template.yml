@@ -23,24 +23,18 @@ parameters:
     displayName: 'Registry Password'
     type: string
     default: ''
-  
-jobs:
-  - job: TrivyScan
-    displayName: 'Trivy Vulnerability Scan'
-    pool:
-      vmImage: 'ubuntu-latest'
 
-    steps:
-      - script: |
-          export TRIVY_USERNAME=${{ parameters.containerRegistry }}
-          export TRIVY_PASSWORD=${{ parameters.registryPassword }}
-          docker run --rm \
-          -v /var/run/docker.sock:/var/run/docker.sock \
-          aquasec/trivy:latest image \
-          --scanners vuln \
-          --severity HIGH,CRITICAL \
-          --exit-code 1 \
-          --no-progress \
-          ${{ parameters.Image }}:${{ parameters.imageTag }}
-        displayName: 'Run Trivy image Scan'
-       
+steps:
+  - script: |
+      export TRIVY_USERNAME=${{ parameters.containerRegistry }}
+      export TRIVY_PASSWORD=${{ parameters.registryPassword }}
+      docker run --rm \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      aquasec/trivy:latest image \
+      --scanners vuln \
+      --severity HIGH,CRITICAL \
+      --exit-code 1 \
+      --no-progress \
+      ${{ parameters.Image }}:${{ parameters.imageTag }}
+    displayName: 'Run Trivy image Scan'
+    

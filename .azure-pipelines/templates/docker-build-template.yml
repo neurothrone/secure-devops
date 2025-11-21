@@ -3,41 +3,28 @@ parameters:
     displayName: 'VM Image'
     type: string
     default: 'ubuntu-latest'
+
   - name: dockerImageName
     displayName: 'Docker Image Name'
     type: string
+    default: 'sdo/api'
+
   - name: semanticVersion
     displayName: 'Semantic Version (e.g., 1.0.0)'
     type: string
-  - name: repoName
-    displayName: 'Repository Name'
-    type: string
-    default: 'secure-devops'
+    
   - name: dockerfilePath
     displayName: 'Path to Dockerfile'
     type: string
     default: 'src/SecureDevOps.Api/Dockerfile'
-  - name: imageRepository
-    displayName: 'Image Repository'
-    type: string
-    default: 'sdo/api'
 
-jobs:
-  - job: DockerBuild
-    displayName: 'Docker Build Job'
-    pool:
-      vmImage: '${{ parameters.vmImageName }}'
-
-    steps:
-      - checkout: self
-        path: s/${{ parameters.repoName }}
-
-      - task: Docker@2
-        displayName: 'Build Docker Image'
-        inputs:
-          command: 'build'
-          dockerfile: '${{ parameters.dockerfilePath }}'
-          repository: '${{ parameters.imageRepository }}'
-          buildContext: 'src'
-          tags: |
-            ${{ parameters.semanticVersion }}
+steps:
+  - task: Docker@2
+    displayName: 'Build Docker Image'
+    inputs:
+      command: 'build'
+      dockerfile: '${{ parameters.dockerfilePath }}'
+      repository: '${{ parameters.dockerImageName }}'
+      buildContext: 'src'
+      tags: |
+        ${{ parameters.semanticVersion }}
