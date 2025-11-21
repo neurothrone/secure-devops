@@ -17,7 +17,7 @@ param containerAppEnvironmentSettings = {
 param usePlaceHolderImage = true
 
 param backendSettings = {
-  backendContainerAppName: 'ac-sdo-backend'
+  backendContainerAppName: 'ca-sdo-backend'
   backendImageName: 'crsdoprod.azurecr.io/azuredocs/containerapps-helloworld:latest'
   backendRevisionSuffix: ''
   containerAppEnvironmentName: containerAppEnvironmentSettings.containerAppEnvironmentName
