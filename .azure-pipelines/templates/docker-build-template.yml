@@ -22,19 +22,22 @@ parameters:
     type: string
     default: 'secure-devops-api'
 
-pool:
-  vmImage: '${{ parameters.vmImageName }}'
+jobs:
+  - job: DockerBuild
+    displayName: 'Docker Build Job'
+    pool:
+      vmImage: '${{ parameters.vmImageName }}'
 
-steps:
-  - checkout: s/${{ parameters.repoName }}
-  - task: Docker@2
-    displayName: 'Build Docker Image'
-    inputs:
-      command: 'build'
-      dockerfile: '${{ parameters.dockerfilePath }}'
-      repository: '${{ parameters.imageRepository }}'
-      tags: |
-        ${{ parameters.semanticVersion }}
+    steps:
+      - checkout: s/${{ parameters.repoName }}
+      - task: Docker@2
+        displayName: 'Build Docker Image'
+        inputs:
+          command: 'build'
+          dockerfile: '${{ parameters.dockerfilePath }}'
+          repository: '${{ parameters.imageRepository }}'
+          tags: |
+            ${{ parameters.semanticVersion }}
 
   
        

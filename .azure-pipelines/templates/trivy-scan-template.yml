@@ -45,4 +45,3 @@ jobs:
           ${{ parameters.Image }}:${{ parameters.imageTag }}
         displayName: 'Run Trivy image Scan'
        
-    

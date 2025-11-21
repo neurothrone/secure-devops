@@ -14,6 +14,7 @@ stages:
         repoName: 'secure-devops'
         dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
         imageRepository: 'secure-devops-api'
+        vmImageName: 'ubuntu-latest'
     
   - stage: SecurityScan
     displayName: 'Security Scan Stage'
