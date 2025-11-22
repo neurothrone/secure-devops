@@ -36,28 +36,17 @@ steps:
       command: 'login'
       containerRegistry: '${{ parameters.acrServiceConnection }}'
 
-  - task: Docker@2
-    displayName: 'Build Docker Image'
-    inputs:
-      command: 'build'
-      repository: '$(imageName)'
-      dockerfile: '$(dockerfilePath)'
-      buildContext: 'src'
-      tags: '$(Build.BuildId)'
+  - script: |
+      docker build -f $(dockerfilePath) \
+        -t $(fullImageName):$(Build.BuildId) \
+        -t $(fullImageName):latest \
+        src
+    displayName: 'Build and Tag Docker Image'
 
   - script: |
-      docker tag $(imageName):$(Build.BuildId) $(fullImageName):$(Build.BuildId)
-      docker tag $(imageName):$(Build.BuildId) $(fullImageName):latest
-    displayName: 'Tag Images with ACR Registry'
-
-  - task: Docker@2
+      docker push $(fullImageName):$(Build.BuildId)
+      docker push $(fullImageName):latest
     displayName: 'Push Docker Images'
-    inputs:
-      command: 'push'
-      repository: '$(fullImageName)'
-      tags: |
-        latest
-        $(Build.BuildId)
 
   - task: AzureCLI@2
     displayName: 'Deploy'
