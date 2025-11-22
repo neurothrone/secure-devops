@@ -1,0 +1,63 @@
+parameters:
+  - name: vmImageName
+    displayName: 'VM Image'
+    type: string
+    default: 'ubuntu-latest'
+    values:
+      - ubuntu-latest
+      - windows-latest
+      - macOS-latest
+  - name: rgName
+    displayName: 'Resource Group Name'
+    type: string
+    default: 'rg-sdo'
+  - name: acrName
+    displayName: 'Azure Container Registry Name'
+    type: string
+    default: 'acrsdoprod'
+  - name: acrServiceConnection
+    displayName: 'Azure Container Registry Service Connection Name'
+    type: string
+    default: 'acr-sdo-connection'
+  - name: azureServiceConnection
+    displayName: 'Azure Service Connection Name'
+    type: string
+    default: 'arm-sdo-connection'
+
+#trigger:
+#  - main
+trigger: none
+
+pool:
+  vmImage: '${{ parameters.vmImageName }}'
+
+variables:
+  - name: dockerfilePath
+    value: 'src/SecureDevOps.Api/Dockerfile'
+  - name: imageName
+    value: 'sdo/backend'
+
+steps:
+  - task: Docker@2
+    displayName: 'Build and Push'
+    inputs:
+      command: 'buildAndPush'
+      repository: '$(imageName)'
+      dockerfile: '$(dockerfilePath)'
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
+      tags: |
+        latest
+        $(Build.BuildId)
+
+  - task: AzureCLI@2
+    displayName: 'Deploy'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        az deployment group create \
+          --resource-group ${{ parameters.rgName }} \
+          --template-file ./infra/main.bicep \
+          --parameters ./infra/main.bicepparam \
+          --parameters backendOverrides="{'backendImageName':'${{ parameters.acrName }}.azurecr.io/$(imageName):$(Build.BuildId)','backendRevisionSuffix':'$(Build.BuildId)'}"
