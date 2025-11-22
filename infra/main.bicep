@@ -4,6 +4,7 @@ metadata description = 'Infrastructure resources for SecureDevOps project'
 
 // !: --- Imports ---
 import { LogAnalyticsSettingsType } from 'modules/log-analytics.bicep'
+import { AppInsightsSettingsType } from 'modules/app-insights.bicep'
 import { ContainerRegistrySettingsType } from 'modules/container-registry.bicep'
 import { ContainerAppEnvironmentSettingsType } from 'modules/container-app-env.bicep'
 import { BackendSettingsType } from 'modules/backend.bicep'
@@ -14,6 +15,9 @@ param location string = resourceGroup().location
 
 @description('The settings for the Log Analytics workspace that will be deployed')
 param logAnalyticsSettings LogAnalyticsSettingsType
+
+@description('The settings for the Application Insights workspace that will be deployed')
+param appInsightsSettings AppInsightsSettingsType
 
 @description('The settings for the Container Registry that will be deployed')
 param containerRegistrySettings ContainerRegistrySettingsType
@@ -41,6 +45,18 @@ module logAnalyticsModule 'modules/log-analytics.bicep' = {
     settings: logAnalyticsSettings
     tags: tags
   }
+}
+
+module appInsightsModule 'modules/app-insights.bicep' = {
+  name: 'appInsightsModule'
+  params: {
+    location: location
+    settings: appInsightsSettings
+    tags: tags
+  }
+  dependsOn: [
+    logAnalyticsModule
+  ]
 }
 
 module containerRegistryModule 'modules/container-registry.bicep' = {
@@ -83,10 +99,12 @@ module backendModule 'modules/backend.bicep' = {
   name: 'backendModule'
   params: {
     location: location
+    appInsightsConnectionString: appInsightsModule.outputs.connectionString
     settings: union(backendSettings, backendOverrides)
     tags: tags
   }
   dependsOn: [
+    appInsightsModule
     containerRegistryModule
     containerAppEnvironmentModule
     acrImportImage

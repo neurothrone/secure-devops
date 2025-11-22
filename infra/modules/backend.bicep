@@ -21,6 +21,9 @@ type BackendSettingsType = {
 @description('The location where the Backend will be deployed to')
 param location string
 
+@description('Application Insights connection string')
+param appInsightsConnectionString string
+
 @description('The settings for the Backend Container App that will be deployed')
 param settings BackendSettingsType
 
@@ -79,8 +82,8 @@ resource backendContainerApp 'Microsoft.App/containerApps@2024-08-02-preview' = 
           image: settings.backendImageName
           env: [
             {
-              name: 'ASPNETCORE_ENVIRONMENT'
-              value: 'Development'
+              name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+              value: appInsightsConnectionString
             }
           ]
           resources: {

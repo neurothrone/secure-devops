@@ -4,6 +4,11 @@ param logAnalyticsSettings = {
   logAnalyticsWorkspaceName: 'law-sdo-prod'
 }
 
+param appInsightsSettings = {
+  appInsightsName: 'appi-sdo-prod'
+  logAnalyticsWorkspaceName: logAnalyticsSettings.logAnalyticsWorkspaceName
+}
+
 param containerRegistrySettings = {
   containerRegistryName: 'acrsdoprod'
 }
