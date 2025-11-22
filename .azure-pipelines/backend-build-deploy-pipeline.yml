@@ -31,28 +31,30 @@ variables:
 
 steps:
   - task: Docker@2
-    displayName: 'Build Docker Image'
+    displayName: 'Login to ACR'
     inputs:
-      command: 'build'
-      repository: '$(fullImageName)'
-      dockerfile: '$(dockerfilePath)'
-      buildContext: 'src'
-      tags: '$(Build.BuildId)'
+      command: 'login'
       containerRegistry: '${{ parameters.acrServiceConnection }}'
 
   - task: Docker@2
-    displayName: 'Tag as Latest'
+    displayName: 'Build Docker Image'
     inputs:
-      command: 'tag'
-      containerRegistry: '${{ parameters.acrServiceConnection }}'
-      arguments: '$(fullImageName):$(Build.BuildId) $(fullImageName):latest'
+      command: 'build'
+      repository: '$(imageName)'
+      dockerfile: '$(dockerfilePath)'
+      buildContext: 'src'
+      tags: '$(Build.BuildId)'
+
+  - script: |
+      docker tag $(imageName):$(Build.BuildId) $(fullImageName):$(Build.BuildId)
+      docker tag $(imageName):$(Build.BuildId) $(fullImageName):latest
+    displayName: 'Tag Images with ACR Registry'
 
   - task: Docker@2
     displayName: 'Push Docker Images'
     inputs:
       command: 'push'
       repository: '$(fullImageName)'
-      containerRegistry: '${{ parameters.acrServiceConnection }}'
       tags: |
         latest
         $(Build.BuildId)
