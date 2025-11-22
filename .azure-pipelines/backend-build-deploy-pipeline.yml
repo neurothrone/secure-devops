@@ -37,7 +37,10 @@ steps:
       repository: '$(imageName)'
       dockerfile: '$(dockerfilePath)'
       containerRegistry: '${{ parameters.acrServiceConnection }}'
-      tags: 'latest,$(Build.BuildId)'
+      buildContext: 'src'
+      tags: |
+        latest
+        '$(Build.BuildId)'
 
   - task: AzureCLI@2
     displayName: 'Deploy'
