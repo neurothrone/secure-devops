@@ -16,8 +16,6 @@ parameters:
     type: string
     default: 'arm-sdo-connection'
 
-#trigger:
-#  - main
 trigger: none
 
 pool:
@@ -28,30 +26,32 @@ variables:
     value: 'src/SecureDevOps.Api/Dockerfile'
   - name: imageName
     value: 'sdo/backend'
-  - name: imageTag
-    value: '$(imageName):$(Build.BuildId)'
+  - name: fullImageName
+    value: '${{ parameters.acrName }}.azurecr.io/$(imageName)'
 
 steps:
   - task: Docker@2
     displayName: 'Build Docker Image'
     inputs:
       command: 'build'
-      repository: '$(imageName)'
+      repository: '$(fullImageName)'
       dockerfile: '$(dockerfilePath)'
       buildContext: 'src'
       tags: '$(Build.BuildId)'
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
 
   - task: Docker@2
     displayName: 'Tag as Latest'
     inputs:
       command: 'tag'
-      arguments: '$(imageName):$(Build.BuildId) $(imageName):latest'
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
+      arguments: '$(fullImageName):$(Build.BuildId) $(fullImageName):latest'
 
   - task: Docker@2
-    displayName: 'Push Docker Image'
+    displayName: 'Push Docker Images'
     inputs:
       command: 'push'
-      repository: '$(imageName)'
+      repository: '$(fullImageName)'
       containerRegistry: '${{ parameters.acrServiceConnection }}'
       tags: |
         latest
@@ -68,4 +68,4 @@ steps:
           --resource-group ${{ parameters.rgName }} \
           --template-file ./infra/main.bicep \
           --parameters ./infra/main.bicepparam \
-          --parameters backendOverrides="{'backendImageName':'${{ parameters.acrName }}.azurecr.io/$(imageName):$(Build.BuildId)','backendRevisionSuffix':'$(Build.BuildId)'}"dOverrides="{'backendImageName':'${{ parameters.acrName }}.azurecr.io/$(imageName):$(Build.BuildId)','backendRevisionSuffix':'$(Build.BuildId)'}"
+          --parameters backendOverrides="{'backendImageName':'$(fullImageName):$(Build.BuildId)','backendRevisionSuffix':'$(Build.BuildId)'}"
