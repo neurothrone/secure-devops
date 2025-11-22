@@ -1,12 +1,4 @@
 parameters:
-  - name: vmImageName
-    displayName: 'VM Image'
-    type: string
-    default: 'ubuntu-latest'
-    values:
-      - ubuntu-latest
-      - windows-latest
-      - macOS-latest
   - name: rgName
     displayName: 'Resource Group Name'
     type: string
@@ -29,7 +21,7 @@ parameters:
 trigger: none
 
 pool:
-  vmImage: '${{ parameters.vmImageName }}'
+  vmImage: 'ubuntu-latest'
 
 variables:
   - name: dockerfilePath
