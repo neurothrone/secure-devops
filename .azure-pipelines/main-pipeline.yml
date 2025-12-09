@@ -64,10 +64,10 @@ steps:
     displayName: 'Prepare analysis on SonarCloud'
     inputs:
       SonarQube: '${{ parameters.sonarCloudServiceConnection }}'
-      organization: '$(organization)'
+      organization: 'delozane'
       scannerMode: 'dotnet'
       projectKey: '$(sonarProjectKey)'
-      projectName: '$(projectName)'
+      projectName: 'secure-devops'
   
   # 5 - Build the project - generate DLL, etc.
   - task: DotNetCoreCLI@2
@@ -103,13 +103,13 @@ steps:
     displayName: 'Run SonarCloud analysis'
     inputs:
       jdkversion: 'JAVA_HOME_17_X64'
-  
+
   # 9 - Publish - create a runnable version of the application.
   - task: SonarCloudPublish@3
     displayName: 'Publish results on build summary'
     inputs:
       pollingTimeoutSec: '300'
-  
+#  
   # 10 - Build Docker image.
   - task: Docker@2
     displayName: 'Build Docker image'
