@@ -83,7 +83,7 @@ steps:
     inputs:
       serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
       testType: 'app'
-      targetFile: '$(Build.SourcesDirectory)/src/obj/project.assets.json'
+      targetFile: '$(Build.SourcesDirectory)/src/SecureDevOps.Api/obj/project.assets.json'
       monitorWhen: 'always'
       failOnIssues: true
       organization: '$(organization)'
