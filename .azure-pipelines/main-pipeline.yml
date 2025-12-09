@@ -34,8 +34,8 @@ variables:
   imageRepo: 'delozane/sdo-backend'
   imageTag: '$(Build.BuildId)'
   imageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(imageTag)'
-  organization: 'delozane'
-  projectName: 'SecureDevOps'
+  organization: 'neurothrone'
+  projectName: 'SecureDevOps/secure-devops'
 
 # 2 - Specify agent: type of machine (ubuntu, windows, macos) to run the job on, run tasks and commands.
 pool:
