@@ -168,20 +168,20 @@ steps:
       WebAppName: '$(appName)'
 
   # 15 - Set Application Insights connection string.
-  - task: AzureCLI@2
-    displayName: 'Set Application Insights connection string'
-    inputs:
-      azureSubscription: '${{ parameters.azureServiceConnection }}'
-      scriptType: 'bash'
-      scriptLocation: 'inlineScript'
-      inlineScript: |
-        APP_INSIGHTS_KEY=$(az resource show \
-          --resource-group ${{ parameters.rgName }} \
-          --name $(appInsightsName) \
-          --resource-type "Microsoft.Insights/components" \
-          --query properties.ConnectionString -o tsv)
-        
-        az webapp config appsettings set \
-          --resource-group ${{ parameters.rgName }} \
-          --name $(appName) \
-          --settings APPLICATIONINSIGHTS_CONNECTION_STRING="$APP_INSIGHTS_KEY"
+#  - task: AzureCLI@2
+#    displayName: 'Set Application Insights connection string'
+#    inputs:
+#      azureSubscription: '${{ parameters.azureServiceConnection }}'
+#      scriptType: 'bash'
+#      scriptLocation: 'inlineScript'
+#      inlineScript: |
+#        APP_INSIGHTS_KEY=$(az resource show \
+#          --resource-group ${{ parameters.rgName }} \
+#          --name $(appInsightsName) \
+#          --resource-type "Microsoft.Insights/components" \
+#          --query properties.ConnectionString -o tsv)
+#        
+#        az webapp config appsettings set \
+#          --resource-group ${{ parameters.rgName }} \
+#          --name $(appName) \
+#          --settings APPLICATIONINSIGHTS_CONNECTION_STRING="$APP_INSIGHTS_KEY"
