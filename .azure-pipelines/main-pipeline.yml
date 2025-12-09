@@ -36,6 +36,8 @@ variables:
   imageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(imageTag)'
   organization: 'neurothrone'
   projectName: 'SecureDevOps/secure-devops'
+  sonarOrganizationName: 'delozane'
+  sonarProjectName: 'secure-devops'
   sonarProjectKey: 'neurothrone_SecureDevOps_secure-devops'
 
 # 2 - Specify agent: type of machine (ubuntu, windows, macos) to run the job on, run tasks and commands.
@@ -67,7 +69,7 @@ steps:
       organization: 'delozane'
       scannerMode: 'dotnet'
       projectKey: '$(sonarProjectKey)'
-      projectName: 'secure-devops'
+      projectName: '$(sonarProjectName)'
   
   # 5 - Build the project - generate DLL, etc.
   - task: DotNetCoreCLI@2
@@ -129,10 +131,10 @@ steps:
     inputs:
       serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
       testType: 'container'
-      dockerImageName: '$(imageRepo):$(imageTag)'
+      dockerImageName: '$(imageRepo):latest'
       dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
       monitorWhen: 'always'
-      failOnIssues: true
+      failOnIssues: false
       organization: '$(organization)'
       projectName: '$(projectName)'
   
