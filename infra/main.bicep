@@ -2,111 +2,99 @@ metadata name = 'Team SecureDevOps Infra'
 metadata author = 'Team SDO'
 metadata description = 'Infrastructure resources for SecureDevOps project'
 
-// !: --- Imports ---
-import { LogAnalyticsSettingsType } from 'modules/log-analytics.bicep'
-import { AppInsightsSettingsType } from 'modules/app-insights.bicep'
-import { ContainerRegistrySettingsType } from 'modules/container-registry.bicep'
-import { ContainerAppEnvironmentSettingsType } from 'modules/container-app-env.bicep'
-import { BackendSettingsType } from 'modules/backend.bicep'
-
-// !: --- Parameters ---
-@description('The location to deploy all resources')
+@description('Location for all resources')
 param location string = resourceGroup().location
 
-@description('The settings for the Log Analytics workspace that will be deployed')
-param logAnalyticsSettings LogAnalyticsSettingsType
+var acrName = 'acrsecuredevops'
+var appServicePlanName = 'asp-securedevops'
+var webAppName = 'app-securedevops'
+var appInsightsName = 'appi-securedevops'
+var logAnalyticsName = 'law-securedevops'
 
-@description('The settings for the Application Insights workspace that will be deployed')
-param appInsightsSettings AppInsightsSettingsType
-
-@description('The settings for the Container Registry that will be deployed')
-param containerRegistrySettings ContainerRegistrySettingsType
-
-@description('The settings for the Container App Environment that will be deployed')
-param containerAppEnvironmentSettings ContainerAppEnvironmentSettingsType
-
-@description('Whether to use a placeholder image in the Container Registry for initial setup')
-param usePlaceHolderImage bool
-
-@description('The settings for the Backend Container App that will be deployed')
-param backendSettings BackendSettingsType
-
-@description('Optional backend overrides (partial allowed)')
-param backendOverrides object = {}
-
-@description('Tags to be applied to all resources')
-param tags object = {}
-
-// !: --- Modules ---
-module logAnalyticsModule 'modules/log-analytics.bicep' = {
-  name: 'logAnalyticsModule'
-  params: {
-    location: location
-    settings: logAnalyticsSettings
-    tags: tags
+// Log Analytics Workspace
+resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
+  name: logAnalyticsName
+  location: location
+  properties: {
+    sku: {
+      name: 'PerGB2018'
+    }
+    retentionInDays: 30
   }
 }
 
-module appInsightsModule 'modules/app-insights.bicep' = {
-  name: 'appInsightsModule'
-  params: {
-    location: location
-    settings: appInsightsSettings
-    tags: tags
-  }
-  dependsOn: [
-    logAnalyticsModule
-  ]
-}
-
-module containerRegistryModule 'modules/container-registry.bicep' = {
-  name: 'containerRegistryModule'
-  params: {
-    location: location
-    settings: containerRegistrySettings
-    tags: tags
+// Application Insights
+resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
+  name: appInsightsName
+  location: location
+  kind: 'web'
+  properties: {
+    Application_Type: 'web'
+    WorkspaceResourceId: logAnalytics.id
   }
 }
 
-module containerAppEnvironmentModule 'modules/container-app-env.bicep' = {
-  name: 'containerAppEnvironmentModule'
-  params: {
-    location: location
-    settings: containerAppEnvironmentSettings
-    tags: tags
+// Azure Container Registry
+resource azureContainerRegistry 'Microsoft.ContainerRegistry/registries@2023-11-01-preview' = {
+  name: acrName
+  location: location
+  sku: {
+    name: 'Basic'
   }
-  dependsOn: [
-    logAnalyticsModule
-    containerRegistryModule
-  ]
+  properties: {
+    adminUserEnabled: true
+  }
 }
 
-@description('Module to import a placeholder image into the Container Registry if specified')
-module acrImportImage 'br/public:deployment-scripts/import-acr:3.0.1' = if (usePlaceHolderImage) {
-  name: 'importContainerImageModule'
-  params: {
-    location: location
-    acrName: containerRegistrySettings.containerRegistryName
-    images: array('mcr.microsoft.com/azuredocs/containerapps-helloworld:latest')
-    managedIdentityName: 'mi-acr-import'
+// App Service Plan (Linux)
+resource appServicePlan 'Microsoft.Web/serverfarms@2024-04-01' = {
+  name: appServicePlanName
+  location: location
+  kind: 'linux'
+  sku: {
+    name: 'B1'
+    tier: 'Basic'
   }
-  dependsOn: [
-    containerRegistryModule
-  ]
+  properties: {
+    reserved: true
+  }
 }
 
-module backendModule 'modules/backend.bicep' = {
-  name: 'backendModule'
-  params: {
-    location: location
-    appInsightsConnectionString: appInsightsModule.outputs.connectionString
-    settings: union(backendSettings, backendOverrides)
-    tags: tags
+// Web App
+resource webApp 'Microsoft.Web/sites@2024-04-01' = {
+  name: webAppName
+  location: location
+  kind: 'app,linux,container'
+  properties: {
+    serverFarmId: appServicePlan.id
+    siteConfig: {
+      linuxFxVersion: 'DOCKER|nginx:latest'
+      acrUseManagedIdentityCreds: false
+      appSettings: [
+        {
+          name: 'APPLICATIONINSIGHTS_CONNECTION_STRING'
+          value: appInsights.properties.ConnectionString
+        }
+        {
+          name: 'DOCKER_REGISTRY_SERVER_URL'
+          value: 'https://${azureContainerRegistry.properties.loginServer}'
+        }
+        {
+          name: 'DOCKER_REGISTRY_SERVER_USERNAME'
+          value: azureContainerRegistry.listCredentials().username
+        }
+        {
+          name: 'DOCKER_REGISTRY_SERVER_PASSWORD'
+          value: azureContainerRegistry.listCredentials().passwords[0].value
+        }
+      ]
+    }
+    httpsOnly: true
   }
-  dependsOn: [
-    appInsightsModule
-    containerRegistryModule
-    containerAppEnvironmentModule
-    acrImportImage
-  ]
 }
+
+// Outputs
+output acrName string = azureContainerRegistry.name
+output acrLoginServer string = azureContainerRegistry.properties.loginServer
+output webAppName string = webApp.name
+output appInsightsName string = appInsights.name
