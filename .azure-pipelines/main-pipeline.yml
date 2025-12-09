@@ -138,6 +138,12 @@ steps:
       organization: '$(organization)'
       projectName: '$(projectName)'
   
+  # 11.5 - Tag image with ACR prefix.
+  - script: |
+      docker tag $(imageRepo):$(Build.BuildId) ${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(Build.BuildId)
+      docker tag $(imageRepo):latest ${{ parameters.acrName }}.azurecr.io/$(imageRepo):latest
+    displayName: 'Tag images with ACR prefix'
+  
   # 12 - Push image to Azure Container Registry.
   - task: Docker@2
     displayName: 'Push image to Azure Container Registry'
