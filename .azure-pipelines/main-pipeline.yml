@@ -25,8 +25,8 @@ parameters:
     default: 'snyk-sdo-connection'
 
 # 1 - Set trigger: determines when the pipeline will run.
-trigger:
-  - main
+trigger: none
+#  - main
 
 variables:
   appName: 'app-securedevops'
@@ -36,6 +36,7 @@ variables:
   imageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(imageTag)'
   organization: 'neurothrone'
   projectName: 'SecureDevOps/secure-devops'
+  sonarProjectKey: 'neurothrone_SecureDevOps_secure-devops'
 
 # 2 - Specify agent: type of machine (ubuntu, windows, macos) to run the job on, run tasks and commands.
 pool:
@@ -65,7 +66,7 @@ steps:
       SonarQube: '${{ parameters.sonarCloudServiceConnection }}'
       organization: '$(organization)'
       scannerMode: 'dotnet'
-      projectKey: '$(organization)_$(projectName)'
+      projectKey: '$(sonarProjectKey)'
       projectName: '$(projectName)'
   
   # 5 - Build the project - generate DLL, etc.
