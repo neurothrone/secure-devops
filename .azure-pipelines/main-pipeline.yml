@@ -1,0 +1,187 @@
+parameters:
+  - name: rgName
+    displayName: 'Resource Group Name'
+    type: string
+    default: 'rg-secure-devops'
+  - name: acrName
+    displayName: 'Azure Container Registry Name'
+    type: string
+    default: 'acrsecuredevops'
+  - name: acrServiceConnection
+    displayName: 'Azure Container Registry Service Connection Name'
+    type: string
+    default: 'acr-sdo-connection'
+  - name: azureServiceConnection
+    displayName: 'Azure Service Connection Name'
+    type: string
+    default: 'arm-sdo-connection'
+  - name: sonarCloudServiceConnection
+    displayName: 'SonarCloud Service Connection Name'
+    type: string
+    default: 'sonarcloud-sdo-connection'
+  - name: snykServiceConnection
+    displayName: 'Snyk Service Connection Name'
+    type: string
+    default: 'snyk-sdo-connection'
+
+# 1 - Set trigger: determines when the pipeline will run.
+trigger:
+  - main
+
+variables:
+  appName: 'app-securedevops'
+  appInsightsName: 'appi-securedevops'
+  imageRepo: 'delozane/sdo-backend'
+  imageTag: '$(Build.BuildId)'
+  imageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(imageTag)'
+  organization: 'delozane'
+  projectName: 'SecureDevOps'
+
+# 2 - Specify agent: type of machine (ubuntu, windows, macos) to run the job on, run tasks and commands.
+pool:
+  # Using Microsoft-hosted agent
+  vmImage: ubuntu-latest
+  # Using Self-hosted agent
+  #name: Default
+
+steps:
+  # !: SonarCloud
+  # Azure pipelines by default have Shallow fetch enabled, we must set the fetchDepth 
+  # value to 0 to override this and enable fetching of blame information.
+  - checkout: self
+    fetchDepth: 0
+
+  # 3 - Install dependencies (dotnet restore).
+  - task: DotNetCoreCLI@2
+    displayName: 'Restore dependencies'
+    inputs:
+      command: 'restore'
+      projects: 'src/SecureDevOps.sln'
+
+  # 4 - Prepare SonarCloud analysis.
+  - task: SonarCloudPrepare@3
+    displayName: 'Prepare analysis on SonarCloud'
+    inputs:
+      SonarQube: '${{ parameters.sonarCloudServiceConnection }}'
+      organization: '$(organization)'
+      scannerMode: 'dotnet'
+      projectKey: '$(organization)_$(projectName)'
+      projectName: '$(projectName)'
+  
+  # 5 - Build the project - generate DLL, etc.
+  - task: DotNetCoreCLI@2
+    displayName: 'Build project'
+    inputs:
+      command: 'build'
+      projects: 'src/SecureDevOps.sln'
+      arguments: '--configuration Release'
+  
+  # 6 - Scan dependencies for vulnerabilities.
+  - task: SnykSecurityScan@1
+    displayName: 'Scan dependencies'
+    inputs:
+      serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
+      testType: 'app'
+      targetFile: '$(Build.SourcesDirectory)/src/obj/project.assets.json'
+      monitorWhen: 'always'
+      failOnIssues: true
+      organization: '$(organization)'
+      projectName: '$(projectName)'
+  
+  # 7 - Run tests - if the tests fail, the build will also fail.
+  - task: DotNetCoreCLI@2
+    displayName: 'Run tests'
+    inputs:
+      command: 'test'
+      projects: 'src/**/*Tests.csproj'
+      arguments: '--configuration Release --no-build'
+      publishTestResults: true
+
+  # 8 - Scan for vulnerabilities (SAST).
+  - task: SonarCloudAnalyze@3
+    displayName: 'Run SonarCloud analysis'
+    inputs:
+      jdkversion: 'JAVA_HOME_17_X64'
+  
+  # 9 - Publish - create a runnable version of the application.
+  - task: SonarCloudPublish@3
+    displayName: 'Publish results on build summary'
+    inputs:
+      pollingTimeoutSec: '300'
+  
+  # 10 - Build Docker image.
+  - task: Docker@2
+    displayName: 'Build Docker image'
+    inputs:
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
+      repository: '$(imageRepo)'
+      command: 'build'
+      Dockerfile: 'src/SecureDevOps.Api/Dockerfile'
+      tags: |
+        $(Build.BuildId)
+        latest
+  
+  # 11 - Scan image for vulnerabilities.
+  - task: SnykSecurityScan@1
+    displayName: 'Scan Container image'
+    inputs:
+      serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
+      testType: 'container'
+      dockerImageName: 'delozane/sdo-backend'
+      dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
+      monitorWhen: 'always'
+      failOnIssues: true
+      organization: '$(organization)'
+      projectName: '$(projectName)'
+  
+  # 12 - Push image to Azure Container Registry.
+  - task: Docker@2
+    displayName: 'Push image to Azure Container Registry'
+    inputs:
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
+      repository: '$(imageRepo)'
+      command: 'push'
+      tags: |
+        $(Build.BuildId)
+        latest
+  
+  # 13 - Configure the web app to use the new image.
+  - task: AzureCLI@2
+    displayName: 'Configure web app to use new image'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        az webapp config container set \
+          --name $(appName) \
+          --resource-group ${{ parameters.rgName }} \
+          --docker-custom-image-name $(imageName) \
+          --docker-registry-server-url https://${{ parameters.acrName }}.azurecr.io
+  
+  # 14 - Restart webapp.
+  - task: AzureAppServiceManage@0
+    displayName: 'Restart Azure App Service'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      Action: 'Restart Azure App Service'
+      WebAppName: '$(appName)'
+
+  # 15 - Set Application Insights connection string.
+  - task: AzureCLI@2
+    displayName: 'Set Application Insights connection string'
+    inputs:
+      azureSubscription: '${{ parameters.azureServiceConnection }}'
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        APP_INSIGHTS_KEY=$(az resource show \
+          --resource-group ${{ parameters.rgName }} \
+          --name $(appInsightsName) \
+          --resource-type "Microsoft.Insights/components" \
+          --query properties.ConnectionString -o tsv)
+        
+        az webapp config appsettings set \
+          --resource-group ${{ parameters.rgName }} \
+          --name $(appName) \
+          --settings APPLICATIONINSIGHTS_CONNECTION_STRING="$APP_INSIGHTS_KEY"
