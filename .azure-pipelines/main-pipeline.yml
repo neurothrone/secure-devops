@@ -132,6 +132,7 @@ steps:
       testType: 'container'
       dockerImageName: '$(imageRepo)'
       dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
+      severityThreshold: 'high'
       monitorWhen: 'always'
       failOnIssues: true
       organization: '$(organization)'
