@@ -25,8 +25,8 @@ parameters:
     default: 'snyk-sdo-connection'
 
 # 1 - Set trigger: determines when the pipeline will run.
-trigger: none
-#  - main
+trigger:
+  - main
 
 variables:
   appName: 'app-securedevops'
@@ -34,8 +34,8 @@ variables:
   imageRepo: 'delozane/sdo-backend'
   imageTag: '$(Build.BuildId)'
   imageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):$(imageTag)'
-  organization: 'neurothrone'
-  projectName: 'SecureDevOps/secure-devops'
+  snykOrganization: 'neurothrone'
+  snykProjectName: 'SecureDevOps/secure-devops'
   sonarOrganizationName: 'delozane'
   sonarProjectName: 'secure-devops'
   sonarProjectKey: 'neurothrone_SecureDevOps_secure-devops'
@@ -66,7 +66,7 @@ steps:
     displayName: 'Prepare analysis on SonarCloud'
     inputs:
       SonarQube: '${{ parameters.sonarCloudServiceConnection }}'
-      organization: 'delozane'
+      organization: '$(sonarOrganizationName)'
       scannerMode: 'dotnet'
       projectKey: '$(sonarProjectKey)'
       projectName: '$(sonarProjectName)'
@@ -88,8 +88,8 @@ steps:
       targetFile: '$(Build.SourcesDirectory)/src/SecureDevOps.Api/obj/project.assets.json'
       monitorWhen: 'always'
       failOnIssues: true
-      organization: '$(organization)'
-      projectName: '$(projectName)'
+      organization: '$(snykOrganization)'
+      projectName: '$(snykProjectName)'
   
   # 7 - Run tests - if the tests fail, the build will also fail.
   - task: DotNetCoreCLI@2
@@ -135,8 +135,8 @@ steps:
       severityThreshold: 'high'
       monitorWhen: 'always'
       failOnIssues: true
-      organization: '$(organization)'
-      projectName: '$(projectName)'
+      organization: '$(snykOrganization)'
+      projectName: '$(snykProjectName)'
   
   # 11.5 - Tag image with ACR prefix.
   - script: |
