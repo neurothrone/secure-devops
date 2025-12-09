@@ -124,11 +124,6 @@ steps:
       tags: |
         $(Build.BuildId)
         latest
-
-  - script: |
-      docker images
-      docker tag $(imageRepo):$(Build.BuildId) $(imageRepo):$(imageTag)
-    displayName: 'Verify Docker image'
   
   # 11 - Scan image for vulnerabilities.
   - task: SnykSecurityScan@1
@@ -136,10 +131,10 @@ steps:
     inputs:
       serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
       testType: 'container'
-      dockerImageName: '$(imageRepo):latest'
+      dockerImageName: '$(imageRepo)'
       dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
       monitorWhen: 'always'
-      failOnIssues: false
+      failOnIssues: true
       organization: '$(organization)'
       projectName: '$(projectName)'
   
