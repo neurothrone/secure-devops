@@ -116,6 +116,7 @@ steps:
   - task: Docker@2
     displayName: 'Build Docker Image'
     inputs:
+      containerRegistry: '${{ parameters.acrServiceConnection }}'
       command: 'build'
       dockerfile: 'src/SecureDevOps.Api/Dockerfile'
       repository: '$(imageRepo)'
@@ -130,7 +131,7 @@ steps:
     inputs:
       serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
       testType: 'container'
-      dockerImageName: '$(imageRepo)'
+      dockerImageName: '${{ parameters.acrName }}.azurecr.io/$(imageRepo):latest'
       dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
       severityThreshold: 'high'
       monitorWhen: 'always'
