@@ -109,15 +109,16 @@ steps:
     displayName: 'Publish results on build summary'
     inputs:
       pollingTimeoutSec: '300'
-#  
+  
   # 10 - Build Docker image.
   - task: Docker@2
-    displayName: 'Build Docker image'
+    displayName: 'Build Docker Image'
     inputs:
       containerRegistry: '${{ parameters.acrServiceConnection }}'
-      repository: '$(imageRepo)'
       command: 'build'
-      Dockerfile: 'src/SecureDevOps.Api/Dockerfile'
+      dockerfile: 'src/SecureDevOps.Api/Dockerfile'
+      repository: '$(imageRepo)'
+      buildContext: 'src'
       tags: |
         $(Build.BuildId)
         latest
