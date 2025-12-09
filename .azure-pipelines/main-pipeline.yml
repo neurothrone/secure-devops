@@ -129,7 +129,7 @@ steps:
     inputs:
       serviceConnectionEndpoint: '${{ parameters.snykServiceConnection }}'
       testType: 'container'
-      dockerImageName: 'delozane/sdo-backend'
+      dockerImageName: '$(imageRepo):$(imageTag)'
       dockerfilePath: 'src/SecureDevOps.Api/Dockerfile'
       monitorWhen: 'always'
       failOnIssues: true
